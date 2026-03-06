@@ -33,12 +33,12 @@ jobs:
           cache: "pip"
 
       - name: Initialize CodeQL scanning engine
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
 
       - name: Run CodeQL analysis and generate results
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
 
       - name: Upload CodeQL security scan results
         uses: actions/upload-artifact@v4
