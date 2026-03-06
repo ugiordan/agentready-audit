@@ -1,0 +1,47 @@
+# CodeQL security scanning workflow for Python
+# Runs on push, PR, and weekly schedule
+# Uses matrix strategy for language extensibility
+
+name: CodeQL Security Analysis Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  analyze:
+    name: Run CodeQL security scanning for Python
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+
+    strategy:
+      matrix:
+        language: [python]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python environment with pip caching
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Initialize CodeQL scanning engine
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+
+      - name: Run CodeQL analysis and generate results
+        uses: github/codeql-action/analyze@v3
+
+      - name: Upload CodeQL security scan results
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-results-${{ matrix.language }}
+          path: /home/runner/work/_temp/codeql_databases/
